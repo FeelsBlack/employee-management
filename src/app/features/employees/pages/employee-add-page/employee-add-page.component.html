@@ -1,0 +1,273 @@
+<div class="w-full space-y-5">
+  <div>
+    <a
+      routerLink="/employees"
+      [queryParams]="store.toUrlQueryParams()"
+      class="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground"
+    >
+      <svg lucideArrowLeft [size]="16"></svg>
+      <span>Kembali ke Employee List</span>
+    </a>
+    <h1 class="mt-2 text-2xl font-semibold tracking-tight text-foreground">
+      {{ isEditMode() ? 'Edit Employee' : 'Add Employee' }}
+    </h1>
+    <p class="mt-1 text-sm text-muted-foreground">
+      @if (isEditMode()) {
+        Perbarui informasi karyawan
+        <span class="font-mono font-medium text-foreground">&#64;{{ editingUsername() }}</span
+        >. Seluruh field bertanda <span class="font-semibold text-destructive">*</span> wajib diisi.
+      } @else {
+        Lengkapi data karyawan baru di bawah ini. Seluruh field bertanda
+        <span class="font-semibold text-destructive">*</span> wajib diisi.
+      }
+    </p>
+  </div>
+
+  @if (editNotFound()) {
+    <section
+      class="flex flex-col items-center rounded-[10px] border border-border bg-card px-6 py-14 text-center shadow-sm"
+    >
+      <span
+        class="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-muted text-muted-foreground"
+      >
+        <svg lucideUserX [size]="22"></svg>
+      </span>
+      <h2 class="text-base font-semibold text-foreground">Data karyawan tidak ditemukan</h2>
+      <p class="mt-1 max-w-md text-sm text-muted-foreground">
+        Karyawan yang ingin Anda ubah tidak ditemukan di direktori.
+      </p>
+      <button type="button" class="btn-primary mt-5" (click)="cancel()">
+        Kembali ke Employee List
+      </button>
+    </section>
+  } @else {
+    <form
+      [formGroup]="employeeForm"
+      (ngSubmit)="saveEmployee()"
+      novalidate
+      class="w-full rounded-[10px] border border-border bg-card p-5 shadow-sm sm:p-7"
+    >
+      <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+        <!-- Username -->
+        <div class="md:col-span-2">
+          <label for="emp-username" class="mb-1.5 block text-sm font-medium text-foreground">
+            Username <span class="text-destructive" aria-hidden="true">*</span>
+          </label>
+          <input
+            id="emp-username"
+            type="text"
+            formControlName="username"
+            placeholder="Contoh: budi.santoso"
+            class="field-input"
+            [attr.aria-invalid]="showError('username') ? 'true' : null"
+            [attr.aria-describedby]="
+              showError('username') ? 'emp-username-error' : 'emp-username-help'
+            "
+          />
+          @if (showError('username')) {
+            <p id="emp-username-error" class="mt-1 text-xs font-medium text-[#a32020]">
+              {{ errorMessage('username') }}
+            </p>
+          } @else {
+            <p id="emp-username-help" class="mt-1 text-xs text-muted-foreground">
+              Minimal 3 karakter, huruf/angka/titik/underscore tanpa spasi.
+            </p>
+          }
+        </div>
+
+        <!-- First Name -->
+        <div>
+          <label for="emp-firstName" class="mb-1.5 block text-sm font-medium text-foreground">
+            First Name <span class="text-destructive" aria-hidden="true">*</span>
+          </label>
+          <input
+            id="emp-firstName"
+            type="text"
+            formControlName="firstName"
+            placeholder="Contoh: Budi"
+            class="field-input"
+            [attr.aria-invalid]="showError('firstName') ? 'true' : null"
+            [attr.aria-describedby]="showError('firstName') ? 'emp-firstName-error' : null"
+          />
+          @if (showError('firstName')) {
+            <p id="emp-firstName-error" class="mt-1 text-xs font-medium text-[#a32020]">
+              First Name wajib diisi.
+            </p>
+          }
+        </div>
+
+        <!-- Last Name -->
+        <div>
+          <label for="emp-lastName" class="mb-1.5 block text-sm font-medium text-foreground">
+            Last Name <span class="text-destructive" aria-hidden="true">*</span>
+          </label>
+          <input
+            id="emp-lastName"
+            type="text"
+            formControlName="lastName"
+            placeholder="Contoh: Santoso"
+            class="field-input"
+            [attr.aria-invalid]="showError('lastName') ? 'true' : null"
+            [attr.aria-describedby]="showError('lastName') ? 'emp-lastName-error' : null"
+          />
+          @if (showError('lastName')) {
+            <p id="emp-lastName-error" class="mt-1 text-xs font-medium text-[#a32020]">
+              Last Name wajib diisi.
+            </p>
+          }
+        </div>
+
+        <!-- Email -->
+        <div class="md:col-span-2">
+          <label for="emp-email" class="mb-1.5 block text-sm font-medium text-foreground">
+            Email <span class="text-destructive" aria-hidden="true">*</span>
+          </label>
+          <input
+            id="emp-email"
+            type="email"
+            formControlName="email"
+            placeholder="Contoh: budi.santoso@acmecorp.example"
+            class="field-input"
+            [attr.aria-invalid]="showError('email') ? 'true' : null"
+            [attr.aria-describedby]="showError('email') ? 'emp-email-error' : null"
+          />
+          @if (showError('email')) {
+            <p id="emp-email-error" class="mt-1 text-xs font-medium text-[#a32020]">
+              {{ errorMessage('email') }}
+            </p>
+          }
+        </div>
+
+        <!-- Birth Date (Custom Datetime picker, <= today) -->
+        <div>
+          <label for="emp-birthDate" class="mb-1.5 block text-sm font-medium text-foreground">
+            Birth Date <span class="text-destructive" aria-hidden="true">*</span>
+          </label>
+          <app-datetime-picker
+            controlId="emp-birthDate"
+            formControlName="birthDate"
+            [max]="maxBirthDate"
+            placeholder="Pilih tanggal & waktu lahir"
+            [invalid]="showError('birthDate')"
+            [describedBy]="showError('birthDate') ? 'emp-birthDate-error' : 'emp-birthDate-help'"
+          />
+          @if (showError('birthDate')) {
+            <p id="emp-birthDate-error" class="mt-1 text-xs font-medium text-[#a32020]">
+              {{ errorMessage('birthDate') }}
+            </p>
+          } @else {
+            <p id="emp-birthDate-help" class="mt-1 text-xs text-muted-foreground">
+              Tanggal &amp; waktu lahir tidak boleh melebihi hari ini.
+            </p>
+          }
+        </div>
+
+        <!-- Basic Salary (Rp. prefix + live/paste formatting) -->
+        <div>
+          <label for="emp-basicSalary" class="mb-1.5 block text-sm font-medium text-foreground">
+            Basic Salary (IDR) <span class="text-destructive" aria-hidden="true">*</span>
+          </label>
+          <app-currency-input
+            controlId="emp-basicSalary"
+            formControlName="basicSalary"
+            placeholder="Contoh: 12.500.000,00"
+            [invalid]="showError('basicSalary')"
+            [describedBy]="
+              showError('basicSalary') ? 'emp-basicSalary-error' : 'emp-basicSalary-help'
+            "
+          />
+          @if (showError('basicSalary')) {
+            <p id="emp-basicSalary-error" class="mt-1 text-xs font-medium text-[#a32020]">
+              {{ errorMessage('basicSalary') }}
+            </p>
+          } @else {
+            <p id="emp-basicSalary-help" class="mt-1 text-xs text-muted-foreground tabular-nums">
+              Format otomatis Rupiah (gunakan koma untuk desimal, mis. 1.000.000,75).
+            </p>
+          }
+        </div>
+
+        <!-- Status -->
+        <div>
+          <label for="emp-status" class="mb-1.5 block text-sm font-medium text-foreground">
+            Status <span class="text-destructive" aria-hidden="true">*</span>
+          </label>
+          <app-searchable-select
+            controlId="emp-status"
+            formControlName="status"
+            [options]="statuses"
+            [searchable]="false"
+            placeholder="Pilih status karyawan"
+            [invalid]="showError('status')"
+            [describedBy]="showError('status') ? 'emp-status-error' : ''"
+          />
+          @if (showError('status')) {
+            <p id="emp-status-error" class="mt-1 text-xs font-medium text-[#a32020]">
+              Status wajib dipilih.
+            </p>
+          }
+        </div>
+
+        <!-- Group (Searchable dropdown with 10 dummy groups) -->
+        <div>
+          <label for="emp-group" class="mb-1.5 block text-sm font-medium text-foreground">
+            Group <span class="text-destructive" aria-hidden="true">*</span>
+          </label>
+          <app-searchable-select
+            controlId="emp-group"
+            formControlName="group"
+            [options]="groups"
+            placeholder="Pilih group karyawan"
+            searchPlaceholder="Cari nama group..."
+            emptyText="Group tidak ditemukan"
+            [invalid]="showError('group')"
+            [describedBy]="showError('group') ? 'emp-group-error' : ''"
+          />
+          @if (showError('group')) {
+            <p id="emp-group-error" class="mt-1 text-xs font-medium text-[#a32020]">
+              Group wajib dipilih.
+            </p>
+          }
+        </div>
+
+        <!-- Description (datetime per assessment spec) -->
+        <div class="md:col-span-2">
+          <label for="emp-description" class="mb-1.5 block text-sm font-medium text-foreground">
+            Description (Timestamp) <span class="text-destructive" aria-hidden="true">*</span>
+          </label>
+          <app-datetime-picker
+            controlId="emp-description"
+            formControlName="description"
+            placeholder="Pilih tanggal & waktu pencatatan"
+            [invalid]="showError('description')"
+            [describedBy]="
+              showError('description') ? 'emp-description-error' : 'emp-description-help'
+            "
+          />
+          @if (showError('description')) {
+            <p id="emp-description-error" class="mt-1 text-xs font-medium text-[#a32020]">
+              {{ errorMessage('description') }}
+            </p>
+          } @else {
+            <p id="emp-description-help" class="mt-1 text-xs text-muted-foreground">
+              Tanggal &amp; waktu pencatatan data karyawan (bertipe datetime sesuai spesifikasi).
+            </p>
+          }
+        </div>
+      </div>
+
+      <!-- Form Actions -->
+      <div
+        class="mt-6 flex flex-col-reverse gap-2.5 border-t border-border pt-5 sm:flex-row sm:justify-end"
+      >
+        <button type="button" class="btn-outline w-full sm:w-auto" (click)="cancel()">
+          Cancel
+        </button>
+        <button type="submit" class="btn-primary w-full sm:w-auto">
+          <svg lucideSave [size]="17"></svg>
+          <span>{{ isEditMode() ? 'Save Changes' : 'Save' }}</span>
+        </button>
+      </div>
+    </form>
+  }
+</div>

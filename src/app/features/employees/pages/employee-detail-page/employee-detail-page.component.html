@@ -1,0 +1,174 @@
+<div class="w-full space-y-5">
+  <div>
+    <button
+      type="button"
+      class="inline-flex cursor-pointer items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground"
+      (click)="goBackToList()"
+    >
+      <svg lucideArrowLeft [size]="16"></svg>
+      <span>Kembali ke Employee List</span>
+    </button>
+    <h1 class="mt-2 text-2xl font-semibold tracking-tight text-foreground">Employee Detail</h1>
+  </div>
+
+  @if (employee(); as emp) {
+    <!-- Full-width Profile & Detail Card -->
+    <section class="w-full rounded-[10px] border border-border bg-card p-5 shadow-sm sm:p-7">
+      <div
+        class="flex flex-col gap-4 border-b border-border pb-5 sm:flex-row sm:items-center sm:justify-between"
+      >
+        <div class="flex items-center gap-4">
+          <div
+            class="flex h-14 w-14 shrink-0 items-center justify-center rounded-[10px] bg-accent text-lg font-semibold text-primary"
+            aria-hidden="true"
+          >
+            {{ initials() }}
+          </div>
+          <div class="min-w-0">
+            <h2 class="truncate text-xl font-semibold text-foreground">
+              {{ emp.firstName }} {{ emp.lastName }}
+            </h2>
+            <p class="mt-0.5 text-sm text-muted-foreground">
+              &#64;{{ emp.username }} · {{ emp.group }}
+            </p>
+          </div>
+        </div>
+
+        <div class="shrink-0">
+          <app-status-badge [status]="emp.status" />
+        </div>
+      </div>
+
+      <!-- Highlighted Salary Box -->
+      <div
+        class="mt-5 flex flex-col gap-1 rounded-[8px] border border-border bg-muted px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between"
+      >
+        <div class="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+          <svg lucideWallet [size]="17" class="text-primary"></svg>
+          <span>Basic Salary</span>
+        </div>
+        <p class="text-xl font-semibold text-primary tabular-nums">
+          {{ formattedSalary() }}
+        </p>
+      </div>
+
+      <!-- Detailed Attributes -->
+      <dl class="mt-6 grid grid-cols-1 gap-x-8 gap-y-5 md:grid-cols-2">
+        <div class="border-b border-border pb-3.5">
+          <dt
+            class="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground"
+          >
+            <svg lucideUser [size]="14"></svg>
+            <span>Username</span>
+          </dt>
+          <dd class="mt-1 font-mono text-sm font-medium text-foreground">
+            &#64;{{ emp.username }}
+          </dd>
+        </div>
+
+        <div class="border-b border-border pb-3.5">
+          <dt
+            class="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground"
+          >
+            <svg lucideMail [size]="14"></svg>
+            <span>Email</span>
+          </dt>
+          <dd class="mt-1 break-all text-sm font-medium text-foreground">
+            <a
+              [href]="'mailto:' + emp.email"
+              class="text-foreground underline decoration-border underline-offset-2 hover:text-primary"
+            >
+              {{ emp.email }}
+            </a>
+          </dd>
+        </div>
+
+        <div class="border-b border-border pb-3.5">
+          <dt class="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            First Name
+          </dt>
+          <dd class="mt-1 text-sm font-medium text-foreground">{{ emp.firstName }}</dd>
+        </div>
+
+        <div class="border-b border-border pb-3.5">
+          <dt class="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            Last Name
+          </dt>
+          <dd class="mt-1 text-sm font-medium text-foreground">{{ emp.lastName }}</dd>
+        </div>
+
+        <div class="border-b border-border pb-3.5">
+          <dt
+            class="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground"
+          >
+            <svg lucideCalendar [size]="14"></svg>
+            <span>Birth Date</span>
+          </dt>
+          <dd class="mt-1 text-sm font-medium text-foreground tabular-nums">
+            {{ formattedBirthDate() }}
+          </dd>
+        </div>
+
+        <div class="border-b border-border pb-3.5">
+          <dt
+            class="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground"
+          >
+            <svg lucideBriefcase [size]="14"></svg>
+            <span>Group</span>
+          </dt>
+          <dd class="mt-1 text-sm font-medium text-foreground">{{ emp.group }}</dd>
+        </div>
+
+        <div class="border-b border-border pb-3.5">
+          <dt class="text-xs font-medium uppercase tracking-wide text-muted-foreground">Status</dt>
+          <dd class="mt-1.5">
+            <app-status-badge [status]="emp.status" />
+          </dd>
+        </div>
+
+        <div class="border-b border-border pb-3.5">
+          <dt
+            class="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground"
+          >
+            <svg lucideClock [size]="14"></svg>
+            <span>Description (Timestamp)</span>
+          </dt>
+          <dd class="mt-1 text-sm font-medium text-foreground tabular-nums">
+            {{ formattedDescription() }}
+          </dd>
+        </div>
+      </dl>
+
+      <div
+        class="mt-6 flex flex-col-reverse gap-2.5 pt-2 sm:flex-row sm:items-center sm:justify-end"
+      >
+        <a [routerLink]="['/employees', emp.username, 'edit']" class="btn-outline w-full sm:w-auto">
+          <svg lucidePencil [size]="16"></svg>
+          <span>Edit</span>
+        </a>
+        <button
+          type="button"
+          class="btn-primary w-full sm:w-auto sm:min-w-[120px]"
+          (click)="goBackToList()"
+        >
+          OK
+        </button>
+      </div>
+    </section>
+  } @else {
+    <section
+      class="flex flex-col items-center rounded-[10px] border border-border bg-card px-6 py-14 text-center shadow-sm"
+    >
+      <span
+        class="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-muted text-muted-foreground"
+      >
+        <svg lucideUserX [size]="22"></svg>
+      </span>
+      <h2 class="text-base font-semibold text-foreground">Data karyawan tidak ditemukan</h2>
+      <p class="mt-1 max-w-md text-sm text-muted-foreground">
+        Karyawan dengan username tersebut tidak tersedia di direktori saat ini.
+      </p>
+      <button type="button" class="btn-primary mt-5" (click)="goBackToList()">OK</button>
+    </section>
+  }
+</div>

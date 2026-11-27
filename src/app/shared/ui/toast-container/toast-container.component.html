@@ -1,0 +1,50 @@
+<div
+  class="pointer-events-none fixed bottom-5 left-1/2 z-50 flex w-[calc(100%-2rem)] max-w-[420px] -translate-x-1/2 flex-col gap-2.5"
+  aria-live="polite"
+  aria-atomic="false"
+>
+  @for (notice of notificationService.notices(); track notice.id) {
+    <div
+      class="toast-item pointer-events-auto flex items-center gap-3 rounded-[10px] border px-4 py-3 shadow-lg"
+      [class]="cardClasses(notice.tone)"
+      role="status"
+      (mouseenter)="notificationService.pause(notice.id)"
+      (mouseleave)="notificationService.resume(notice.id)"
+    >
+      <span
+        class="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px]"
+        [class]="iconBadgeClasses(notice.tone)"
+        aria-hidden="true"
+      >
+        @switch (notice.tone) {
+          @case ('success') {
+            <svg lucideCheck [size]="16" [strokeWidth]="2.5"></svg>
+          }
+          @case ('warning') {
+            <svg lucidePencil [size]="15"></svg>
+          }
+          @case ('danger') {
+            <svg lucideTrash2 [size]="15"></svg>
+          }
+          @default {
+            <svg lucideInfo [size]="16"></svg>
+          }
+        }
+      </span>
+
+      <div class="min-w-0 flex-1">
+        <p class="text-sm font-semibold leading-5">{{ notice.title }}</p>
+        <p class="mt-0.5 break-words text-xs leading-4 opacity-90">{{ notice.message }}</p>
+      </div>
+
+      <button
+        type="button"
+        class="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[6px] opacity-70 transition hover:bg-black/5 hover:opacity-100"
+        aria-label="Tutup notifikasi"
+        (click)="notificationService.dismiss(notice.id)"
+      >
+        <svg lucideX [size]="15"></svg>
+      </button>
+    </div>
+  }
+</div>

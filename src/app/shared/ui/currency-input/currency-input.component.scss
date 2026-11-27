@@ -1,0 +1,13 @@
+:host {
+  display: block;
+}
+
+.currency-wrapper:focus-within {
+  border-color: var(--ring-brand);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring-brand) 16%, transparent);
+}
+
+.currency-wrapper.border-destructive:focus-within {
+  border-color: var(--destructive);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--destructive) 16%, transparent);
+}

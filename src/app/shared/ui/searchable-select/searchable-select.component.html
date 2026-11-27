@@ -1,0 +1,149 @@
+<div class="relative w-full">
+  <div class="relative">
+    <button
+      #triggerButton
+      type="button"
+      [id]="controlId()"
+      class="field-input flex cursor-pointer items-center justify-start gap-2 pl-3 text-left"
+      [class.h-9]="size() === 'sm'"
+      [class.min-h-9]="size() === 'sm'"
+      [class.text-sm]="size() === 'sm'"
+      [class.pr-16]="allowClear() && !!selectedValue()"
+      [class.pr-9]="!(allowClear() && !!selectedValue())"
+      [class.text-muted-foreground]="!selectedOption()"
+      [class.border-ring-brand]="isOpen()"
+      [class.shadow-sm]="isOpen()"
+      [attr.aria-expanded]="isOpen()"
+      [attr.aria-haspopup]="'listbox'"
+      [attr.aria-invalid]="invalid() ? 'true' : null"
+      [attr.aria-describedby]="describedBy() || null"
+      [disabled]="isDisabled()"
+      (click)="toggleDropdown()"
+      (keydown)="onTriggerKeydown($event)"
+    >
+      <span class="truncate leading-normal">{{ selectedOption()?.label || placeholder() }}</span>
+    </button>
+
+    @if (allowClear() && selectedValue() && !isDisabled()) {
+      <button
+        type="button"
+        class="absolute right-8 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-[5px] text-muted-foreground transition hover:bg-muted hover:text-foreground"
+        aria-label="Hapus pilihan"
+        (click)="clearSelection($event)"
+      >
+        <svg lucideX [size]="14"></svg>
+      </button>
+    }
+
+    <span
+      class="pointer-events-none absolute right-2.5 top-1/2 inline-flex -translate-y-1/2 items-center text-muted-foreground transition-transform duration-150"
+      [class.rotate-180]="isOpen()"
+      [class.text-primary]="isOpen()"
+    >
+      <svg lucideChevronDown [size]="16"></svg>
+    </span>
+  </div>
+
+  @if (isOpen()) {
+    <div
+      class="select-panel absolute left-0 right-0 z-40 min-w-[140px] overflow-hidden rounded-[10px] border border-border bg-card shadow-lg ring-1 ring-[#1b2430]/5"
+      [class.top-full]="placement() === 'bottom'"
+      [class.mt-1.5]="placement() === 'bottom'"
+      [class.bottom-full]="placement() === 'top'"
+      [class.mb-1.5]="placement() === 'top'"
+    >
+      @if (searchable()) {
+        <div class="border-b border-border bg-muted/80 p-2.5">
+          <div class="relative">
+            <span
+              class="pointer-events-none absolute left-3 top-1/2 inline-flex -translate-y-1/2 items-center text-muted-foreground"
+            >
+              <svg lucideSearch [size]="15"></svg>
+            </span>
+            <input
+              #searchInput
+              type="text"
+              class="h-9 w-full rounded-[6px] border border-input bg-card pb-[2px] pl-9 pr-8 text-left text-sm text-foreground placeholder:text-left placeholder:text-muted-foreground focus:border-ring-brand focus:outline-none focus:ring-2 focus:ring-[#1f3f6b]/15"
+              [placeholder]="searchPlaceholder()"
+              [value]="searchKeyword()"
+              aria-label="Cari opsi dropdown"
+              (input)="onSearchInput($event)"
+              (keydown)="onListKeydown($event)"
+            />
+            @if (searchKeyword()) {
+              <button
+                type="button"
+                class="absolute right-2 top-1/2 inline-flex h-6 w-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-[4px] text-muted-foreground hover:bg-muted hover:text-foreground"
+                aria-label="Bersihkan kata kunci"
+                (click)="clearSearch()"
+              >
+                <svg lucideX [size]="13"></svg>
+              </button>
+            }
+          </div>
+          <div
+            class="mt-1.5 flex items-center justify-between px-0.5 text-[11px] text-muted-foreground"
+          >
+            <span class="tabular-nums">
+              {{ filteredOptions().length }} dari {{ normalizedOptions().length }} opsi
+            </span>
+            <span class="hidden sm:inline">↑↓ navigasi · Enter pilih</span>
+          </div>
+        </div>
+      }
+
+      <ul
+        #optionsList
+        role="listbox"
+        class="max-h-60 overflow-y-auto p-1.5"
+        [attr.aria-label]="placeholder()"
+      >
+        @if (allowClear() && !searchKeyword().trim()) {
+          <li role="option" [attr.aria-selected]="selectedValue() === ''">
+            <button
+              type="button"
+              class="flex w-full cursor-pointer items-center justify-between gap-2 rounded-[6px] px-3 py-2 text-left text-sm transition-colors"
+              [class.bg-accent]="selectedValue() === ''"
+              [class.font-semibold]="selectedValue() === ''"
+              [class.text-primary]="selectedValue() === ''"
+              [class.text-muted-foreground]="selectedValue() !== ''"
+              [class.hover:bg-muted]="selectedValue() !== ''"
+              (click)="selectOption('')"
+            >
+              <span class="truncate">{{ clearLabel() }}</span>
+              @if (selectedValue() === '') {
+                <svg lucideCheck [size]="16" class="shrink-0 text-primary"></svg>
+              }
+            </button>
+          </li>
+          <li class="my-1 border-t border-border" role="separator"></li>
+        }
+
+        @for (option of filteredOptions(); track option.value; let idx = $index) {
+          <li role="option" [attr.aria-selected]="option.value === selectedValue()">
+            <button
+              type="button"
+              [attr.data-option-index]="idx"
+              class="flex w-full cursor-pointer items-center justify-between gap-2 rounded-[6px] px-3 py-2 text-left text-sm transition-colors"
+              [class.bg-accent]="idx === activeIndex() || option.value === selectedValue()"
+              [class.font-semibold]="option.value === selectedValue()"
+              [class.text-primary]="option.value === selectedValue()"
+              [class.text-foreground]="option.value !== selectedValue()"
+              (mouseenter)="activeIndex.set(idx)"
+              (click)="selectOption(option.value)"
+            >
+              <span class="truncate">{{ option.label }}</span>
+              @if (option.value === selectedValue()) {
+                <svg lucideCheck [size]="16" class="shrink-0 text-primary"></svg>
+              }
+            </button>
+          </li>
+        } @empty {
+          <li class="px-3 py-6 text-center text-sm text-muted-foreground">
+            {{ emptyText() }}
+          </li>
+        }
+      </ul>
+    </div>
+  }
+</div>

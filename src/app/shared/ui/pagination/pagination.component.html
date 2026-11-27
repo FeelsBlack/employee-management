@@ -1,0 +1,78 @@
+<nav
+  aria-label="Navigasi halaman karyawan"
+  class="flex flex-col gap-3 rounded-b-[10px] border-t border-border bg-card px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between"
+>
+  <div class="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
+    <span class="tabular-nums">
+      @if (totalItems() > 0) {
+        Menampilkan
+        <strong class="font-semibold text-foreground">{{ startIndex() }}–{{ endIndex() }}</strong>
+        dari
+        <strong class="font-semibold text-foreground">{{ totalItems() }}</strong>
+        karyawan
+      } @else {
+        Menampilkan 0 karyawan
+      }
+    </span>
+
+    <div class="flex items-center gap-2">
+      <label for="page-size-select" class="text-sm text-muted-foreground">Per halaman:</label>
+      <div class="w-[84px]">
+        <app-searchable-select
+          controlId="page-size-select"
+          [options]="pageSizeOptions"
+          [value]="String(pageSize())"
+          [searchable]="false"
+          size="sm"
+          placement="top"
+          placeholder="10"
+          (valueChange)="onPageSizeSelect($event)"
+        />
+      </div>
+    </div>
+  </div>
+
+  <div class="flex flex-wrap items-center gap-1.5">
+    <button
+      type="button"
+      class="inline-flex min-h-[38px] cursor-pointer items-center gap-1 rounded-[6px] border border-input bg-card px-2.5 text-sm font-medium text-foreground transition hover:bg-muted disabled:cursor-not-allowed disabled:opacity-45"
+      [disabled]="currentPage() <= 1"
+      (click)="goToPage(currentPage() - 1)"
+    >
+      <svg lucideChevronLeft [size]="16"></svg>
+      <span>Prev</span>
+    </button>
+
+    @for (slot of visiblePages(); track $index) {
+      @if (slot === 'ellipsis') {
+        <span class="px-2 text-sm text-muted-foreground" aria-hidden="true">…</span>
+      } @else {
+        <button
+          type="button"
+          class="inline-flex min-h-[38px] min-w-[38px] cursor-pointer items-center justify-center rounded-[6px] px-2.5 text-sm font-medium tabular-nums transition"
+          [class.bg-primary]="slot === currentPage()"
+          [class.text-primary-foreground]="slot === currentPage()"
+          [class.border]="slot !== currentPage()"
+          [class.border-border]="slot !== currentPage()"
+          [class.bg-card]="slot !== currentPage()"
+          [class.text-foreground]="slot !== currentPage()"
+          [class.hover:bg-muted]="slot !== currentPage()"
+          [attr.aria-current]="slot === currentPage() ? 'page' : null"
+          (click)="goToPage(slot)"
+        >
+          {{ slot }}
+        </button>
+      }
+    }
+
+    <button
+      type="button"
+      class="inline-flex min-h-[38px] cursor-pointer items-center gap-1 rounded-[6px] border border-input bg-card px-2.5 text-sm font-medium text-foreground transition hover:bg-muted disabled:cursor-not-allowed disabled:opacity-45"
+      [disabled]="currentPage() >= totalPages()"
+      (click)="goToPage(currentPage() + 1)"
+    >
+      <span>Next</span>
+      <svg lucideChevronRight [size]="16"></svg>
+    </button>
+  </div>
+</nav>

@@ -1,0 +1,156 @@
+<div class="flex min-h-screen w-full flex-col bg-background text-foreground">
+  <a
+    href="#main-content"
+    class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-[6px] focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-foreground"
+  >
+    Lewati ke konten utama
+  </a>
+
+  <!-- Full-width Top Header -->
+  <header class="sticky top-0 z-30 w-full border-b border-border bg-card">
+    <div class="flex min-h-16 w-full items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+      <div class="flex min-w-0 items-center gap-3">
+        <button
+          type="button"
+          class="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-[6px] border border-border bg-card text-foreground hover:bg-muted lg:hidden"
+          aria-label="Buka menu navigasi"
+          [attr.aria-expanded]="mobileMenuOpen()"
+          (click)="mobileMenuOpen.set(true)"
+        >
+          <svg lucideMenu [size]="20"></svg>
+        </button>
+
+        <a
+          routerLink="/employees"
+          class="flex min-w-0 items-center gap-2.5 text-foreground no-underline"
+        >
+          <span
+            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-[6px] bg-primary text-primary-foreground"
+          >
+            <svg lucideBuilding2 [size]="18"></svg>
+          </span>
+          <div class="min-w-0">
+            <p class="truncate text-sm font-semibold leading-5 sm:text-base">Employee Backoffice</p>
+            <p class="hidden truncate text-xs text-muted-foreground sm:block">
+              HR Directory &amp; Operations
+            </p>
+          </div>
+        </a>
+      </div>
+
+      <div class="flex items-center gap-3">
+        @if (auth.currentUser(); as user) {
+          <div class="hidden text-right sm:block">
+            <p class="text-sm font-semibold leading-4 text-foreground">{{ user.displayName }}</p>
+            <p class="mt-0.5 text-xs text-muted-foreground">
+              {{ user.role }} · &#64;{{ user.username }}
+            </p>
+          </div>
+        }
+
+        <button
+          type="button"
+          class="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-[6px] border border-input bg-card px-3 text-sm font-medium text-foreground transition hover:bg-muted"
+          (click)="logout()"
+        >
+          <svg lucideLogOut [size]="16"></svg>
+          <span>Logout</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Full-height Workspace Body -->
+  <div class="flex w-full flex-1">
+    <!-- Desktop Sidebar -->
+    <aside
+      aria-label="Navigasi utama"
+      class="hidden w-64 shrink-0 border-r border-border bg-sidebar lg:flex lg:flex-col"
+    >
+      <nav class="sticky top-16 flex flex-col gap-1 p-4">
+        <p class="mb-2 px-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          Manajemen Karyawan
+        </p>
+        <a
+          routerLink="/employees"
+          class="relative flex min-h-[42px] items-center gap-2.5 rounded-[6px] px-3 py-2 text-sm transition"
+          [class.bg-accent]="isEmployeeListActive()"
+          [class.text-primary]="isEmployeeListActive()"
+          [class.font-semibold]="isEmployeeListActive()"
+          [class.text-foreground]="!isEmployeeListActive()"
+          [class.hover:bg-muted]="!isEmployeeListActive()"
+          [attr.aria-current]="isEmployeeListActive() ? 'page' : null"
+        >
+          @if (isEmployeeListActive()) {
+            <span class="h-5 w-[3px] shrink-0 rounded-full bg-primary" aria-hidden="true"></span>
+          }
+          <svg lucideUsers [size]="18"></svg>
+          <span>Employee List</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Mobile Drawer -->
+    @if (mobileMenuOpen()) {
+      <div
+        class="fixed inset-0 z-40 lg:hidden"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Menu navigasi"
+      >
+        <div class="fixed inset-0 bg-[#1b2430]/40" (click)="mobileMenuOpen.set(false)"></div>
+
+        <div class="fixed inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col bg-card shadow-xl">
+          <div class="flex min-h-16 items-center justify-between border-b border-border px-4">
+            <span class="text-base font-semibold text-foreground">Navigasi</span>
+            <button
+              type="button"
+              class="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-[6px] text-foreground hover:bg-muted"
+              aria-label="Tutup menu navigasi"
+              (click)="mobileMenuOpen.set(false)"
+            >
+              <svg lucideX [size]="20"></svg>
+            </button>
+          </div>
+
+          <nav class="flex flex-1 flex-col gap-1 overflow-y-auto p-4">
+            <a
+              routerLink="/employees"
+              class="flex min-h-[44px] items-center gap-2.5 rounded-[6px] px-3 py-2 text-sm transition"
+              [class.bg-accent]="isEmployeeListActive()"
+              [class.text-primary]="isEmployeeListActive()"
+              [class.font-semibold]="isEmployeeListActive()"
+              [class.text-foreground]="!isEmployeeListActive()"
+              [class.hover:bg-muted]="!isEmployeeListActive()"
+              [attr.aria-current]="isEmployeeListActive() ? 'page' : null"
+              (click)="mobileMenuOpen.set(false)"
+            >
+              @if (isEmployeeListActive()) {
+                <span
+                  class="h-5 w-[3px] shrink-0 rounded-full bg-primary"
+                  aria-hidden="true"
+                ></span>
+              }
+              <svg lucideUsers [size]="18"></svg>
+              <span>Employee List</span>
+            </a>
+          </nav>
+
+          @if (auth.currentUser(); as user) {
+            <div class="border-t border-border p-4 text-sm">
+              <p class="font-semibold text-foreground">{{ user.displayName }}</p>
+              <p class="text-xs text-muted-foreground">
+                {{ user.role }} · &#64;{{ user.username }}
+              </p>
+            </div>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- Main Workspace -->
+    <main id="main-content" class="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8">
+      <router-outlet />
+    </main>
+  </div>
+</div>

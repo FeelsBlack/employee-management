@@ -1,0 +1,457 @@
+<div class="w-full space-y-5">
+  <!-- Page Header -->
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <h1 class="text-2xl font-semibold tracking-tight text-foreground">Employee List</h1>
+      <p class="mt-1 text-sm text-muted-foreground tabular-nums">
+        Total {{ store.totalCount() }} karyawan terdaftar di direktori.
+      </p>
+    </div>
+
+    <a routerLink="/employees/add" class="btn-primary w-full sm:w-auto">
+      <svg lucideUserPlus [size]="17"></svg>
+      <span>Add Employee</span>
+    </a>
+  </div>
+
+  <!-- Multi-Parameter Search & Filter Bar (AND rule) -->
+  <section
+    aria-label="Pencarian dan filter karyawan"
+    class="rounded-[10px] border border-border bg-card p-4 shadow-sm sm:p-5"
+  >
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-12">
+      <div class="md:col-span-5">
+        <label for="search-keyword" class="mb-1.5 block text-sm font-medium text-foreground">
+          Kata Kunci (Nama / Username / Email)
+        </label>
+        <div class="relative">
+          <span
+            class="pointer-events-none absolute left-3.5 top-1/2 inline-flex -translate-y-1/2 items-center text-muted-foreground"
+          >
+            <svg lucideSearch [size]="16"></svg>
+          </span>
+          <input
+            id="search-keyword"
+            type="text"
+            class="field-input pl-10"
+            [class.pr-10]="!!store.listQuery().searchText"
+            placeholder="Cari nama, username, atau email..."
+            [value]="store.listQuery().searchText"
+            (input)="onKeywordChange($event)"
+          />
+          @if (store.listQuery().searchText) {
+            <button
+              type="button"
+              class="absolute right-2.5 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-[5px] text-muted-foreground transition hover:bg-muted hover:text-foreground"
+              aria-label="Bersihkan kata kunci pencarian"
+              (click)="clearKeyword()"
+            >
+              <svg lucideX [size]="14"></svg>
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="md:col-span-4">
+        <label for="filter-group" class="mb-1.5 block text-sm font-medium text-foreground">
+          Group
+        </label>
+        <app-searchable-select
+          controlId="filter-group"
+          [options]="groups"
+          [value]="store.listQuery().group"
+          [allowClear]="true"
+          clearLabel="Semua Group"
+          placeholder="Semua Group"
+          searchPlaceholder="Cari nama group..."
+          emptyText="Group tidak ditemukan"
+          (valueChange)="onGroupSelect($event)"
+        />
+      </div>
+
+      <div class="md:col-span-3">
+        <label for="filter-status" class="mb-1.5 block text-sm font-medium text-foreground">
+          Status
+        </label>
+        <app-searchable-select
+          controlId="filter-status"
+          [options]="statuses"
+          [value]="store.listQuery().status"
+          [searchable]="false"
+          [allowClear]="true"
+          clearLabel="Semua Status"
+          placeholder="Semua Status"
+          (valueChange)="onStatusSelect($event)"
+        />
+      </div>
+    </div>
+
+    <div
+      class="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3 text-xs text-muted-foreground"
+    >
+      <div class="flex flex-wrap items-center gap-2">
+        <span>
+          Hasil:
+          <strong class="font-semibold text-foreground tabular-nums">
+            {{ store.pageResult().totalItems }}
+          </strong>
+          karyawan
+        </span>
+
+        @if (store.listQuery().searchText.trim()) {
+          <span class="rounded-[4px] bg-accent px-2 py-0.5 font-medium text-primary">
+            Keyword: "{{ store.listQuery().searchText.trim() }}"
+          </span>
+        }
+        @if (store.listQuery().group) {
+          <span class="rounded-[4px] bg-accent px-2 py-0.5 font-medium text-primary">
+            Group: {{ store.listQuery().group }}
+          </span>
+        }
+        @if (store.listQuery().status) {
+          <span class="rounded-[4px] bg-accent px-2 py-0.5 font-medium text-primary">
+            Status: {{ store.listQuery().status }}
+          </span>
+        }
+      </div>
+
+      @if (store.hasActiveFilters()) {
+        <button
+          type="button"
+          class="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-[6px] border border-input bg-card px-2.5 text-xs font-medium text-foreground transition hover:bg-muted"
+          (click)="resetFilters()"
+        >
+          <svg lucideRotateCcw [size]="14"></svg>
+          <span>Reset Filter</span>
+        </button>
+      }
+    </div>
+  </section>
+
+  <!-- Data Card (Table on Desktop, Stacked Cards on Mobile) -->
+  <section class="rounded-[10px] border border-border bg-card shadow-sm">
+    @if (store.pageResult().items.length === 0) {
+      <div class="flex flex-col items-center justify-center px-6 py-14 text-center">
+        <span
+          class="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-muted text-muted-foreground"
+        >
+          <svg lucideUsers [size]="22"></svg>
+        </span>
+        <h2 class="text-base font-semibold text-foreground">Tidak ada karyawan yang cocok</h2>
+        <p class="mt-1 max-w-md text-sm text-muted-foreground">
+          Kombinasi pencarian (AND) tidak menemukan data yang sesuai. Ubah kata kunci atau reset
+          filter untuk melihat semua karyawan.
+        </p>
+        @if (store.hasActiveFilters()) {
+          <button type="button" class="btn-outline mt-4" (click)="resetFilters()">
+            <svg lucideRotateCcw [size]="15"></svg>
+            <span>Reset Filter</span>
+          </button>
+        }
+      </div>
+    } @else {
+      <!-- Desktop / Tablet Table -->
+      <div class="hidden overflow-x-auto rounded-t-[10px] md:block">
+        <table class="w-full border-collapse text-sm">
+          <thead>
+            <tr class="border-b border-border bg-secondary/80 text-muted-foreground">
+              <th
+                scope="col"
+                class="px-3 py-2.5 text-center"
+                [attr.aria-sort]="ariaSort('firstName')"
+              >
+                <button
+                  type="button"
+                  class="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-[6px] px-2.5 py-1.5 text-xs font-semibold uppercase tracking-wider transition hover:bg-card/80 hover:text-foreground"
+                  [class.bg-card]="
+                    isSortedBy('firstName', 'asc') || isSortedBy('firstName', 'desc')
+                  "
+                  [class.text-primary]="
+                    isSortedBy('firstName', 'asc') || isSortedBy('firstName', 'desc')
+                  "
+                  [class.shadow-xs]="
+                    isSortedBy('firstName', 'asc') || isSortedBy('firstName', 'desc')
+                  "
+                  (click)="toggleSort('firstName')"
+                >
+                  <span>Employee</span>
+                  @if (isSortedBy('firstName', 'asc')) {
+                    <svg lucideArrowUp [size]="14" class="text-primary"></svg>
+                  } @else if (isSortedBy('firstName', 'desc')) {
+                    <svg lucideArrowDown [size]="14" class="text-primary"></svg>
+                  } @else {
+                    <svg lucideArrowUpDown [size]="14" class="opacity-55"></svg>
+                  }
+                </button>
+              </th>
+              <th
+                scope="col"
+                class="px-3 py-2.5 text-center"
+                [attr.aria-sort]="ariaSort('username')"
+              >
+                <button
+                  type="button"
+                  class="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-[6px] px-2.5 py-1.5 text-xs font-semibold uppercase tracking-wider transition hover:bg-card/80 hover:text-foreground"
+                  [class.bg-card]="isSortedBy('username', 'asc') || isSortedBy('username', 'desc')"
+                  [class.text-primary]="
+                    isSortedBy('username', 'asc') || isSortedBy('username', 'desc')
+                  "
+                  [class.shadow-xs]="
+                    isSortedBy('username', 'asc') || isSortedBy('username', 'desc')
+                  "
+                  (click)="toggleSort('username')"
+                >
+                  <span>Username</span>
+                  @if (isSortedBy('username', 'asc')) {
+                    <svg lucideArrowUp [size]="14" class="text-primary"></svg>
+                  } @else if (isSortedBy('username', 'desc')) {
+                    <svg lucideArrowDown [size]="14" class="text-primary"></svg>
+                  } @else {
+                    <svg lucideArrowUpDown [size]="14" class="opacity-55"></svg>
+                  }
+                </button>
+              </th>
+              <th scope="col" class="px-3 py-2.5 text-center" [attr.aria-sort]="ariaSort('group')">
+                <button
+                  type="button"
+                  class="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-[6px] px-2.5 py-1.5 text-xs font-semibold uppercase tracking-wider transition hover:bg-card/80 hover:text-foreground"
+                  [class.bg-card]="isSortedBy('group', 'asc') || isSortedBy('group', 'desc')"
+                  [class.text-primary]="isSortedBy('group', 'asc') || isSortedBy('group', 'desc')"
+                  [class.shadow-xs]="isSortedBy('group', 'asc') || isSortedBy('group', 'desc')"
+                  (click)="toggleSort('group')"
+                >
+                  <span>Group</span>
+                  @if (isSortedBy('group', 'asc')) {
+                    <svg lucideArrowUp [size]="14" class="text-primary"></svg>
+                  } @else if (isSortedBy('group', 'desc')) {
+                    <svg lucideArrowDown [size]="14" class="text-primary"></svg>
+                  } @else {
+                    <svg lucideArrowUpDown [size]="14" class="opacity-55"></svg>
+                  }
+                </button>
+              </th>
+              <th
+                scope="col"
+                class="px-3 py-2.5 text-center"
+                [attr.aria-sort]="ariaSort('basicSalary')"
+              >
+                <button
+                  type="button"
+                  class="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-[6px] px-2.5 py-1.5 text-xs font-semibold uppercase tracking-wider transition hover:bg-card/80 hover:text-foreground"
+                  [class.bg-card]="
+                    isSortedBy('basicSalary', 'asc') || isSortedBy('basicSalary', 'desc')
+                  "
+                  [class.text-primary]="
+                    isSortedBy('basicSalary', 'asc') || isSortedBy('basicSalary', 'desc')
+                  "
+                  [class.shadow-xs]="
+                    isSortedBy('basicSalary', 'asc') || isSortedBy('basicSalary', 'desc')
+                  "
+                  (click)="toggleSort('basicSalary')"
+                >
+                  <span>Basic Salary</span>
+                  @if (isSortedBy('basicSalary', 'asc')) {
+                    <svg lucideArrowUp [size]="14" class="text-primary"></svg>
+                  } @else if (isSortedBy('basicSalary', 'desc')) {
+                    <svg lucideArrowDown [size]="14" class="text-primary"></svg>
+                  } @else {
+                    <svg lucideArrowUpDown [size]="14" class="opacity-55"></svg>
+                  }
+                </button>
+              </th>
+              <th scope="col" class="px-3 py-2.5 text-center" [attr.aria-sort]="ariaSort('status')">
+                <button
+                  type="button"
+                  class="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-[6px] px-2.5 py-1.5 text-xs font-semibold uppercase tracking-wider transition hover:bg-card/80 hover:text-foreground"
+                  [class.bg-card]="isSortedBy('status', 'asc') || isSortedBy('status', 'desc')"
+                  [class.text-primary]="isSortedBy('status', 'asc') || isSortedBy('status', 'desc')"
+                  [class.shadow-xs]="isSortedBy('status', 'asc') || isSortedBy('status', 'desc')"
+                  (click)="toggleSort('status')"
+                >
+                  <span>Status</span>
+                  @if (isSortedBy('status', 'asc')) {
+                    <svg lucideArrowUp [size]="14" class="text-primary"></svg>
+                  } @else if (isSortedBy('status', 'desc')) {
+                    <svg lucideArrowDown [size]="14" class="text-primary"></svg>
+                  } @else {
+                    <svg lucideArrowUpDown [size]="14" class="opacity-55"></svg>
+                  }
+                </button>
+              </th>
+              <th
+                scope="col"
+                class="px-3 py-2.5 text-center text-xs font-semibold uppercase tracking-wider"
+              >
+                Action
+              </th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-border">
+            @for (emp of store.pageResult().items; track emp.username) {
+              <tr class="transition-colors hover:bg-muted/70">
+                <td class="px-4 py-3 text-left">
+                  <a
+                    [routerLink]="['/employees', emp.username]"
+                    class="font-semibold text-foreground underline-offset-2 hover:text-primary hover:underline"
+                  >
+                    {{ emp.firstName }} {{ emp.lastName }}
+                  </a>
+                  <p class="text-xs text-muted-foreground">{{ emp.email }}</p>
+                </td>
+                <td class="px-4 py-3 text-center font-mono text-xs text-muted-foreground">
+                  &#64;{{ emp.username }}
+                </td>
+                <td class="px-4 py-3 text-center text-foreground">{{ emp.group }}</td>
+                <td class="px-4 py-3 text-center font-medium text-foreground tabular-nums">
+                  <span class="inline-block min-w-[138px] text-right">
+                    {{ formatSalary(emp.basicSalary) }}
+                  </span>
+                </td>
+                <td class="px-4 py-3 text-center">
+                  <div class="flex justify-center">
+                    <app-status-badge [status]="emp.status" />
+                  </div>
+                </td>
+                <td class="px-4 py-3">
+                  <div class="flex items-center justify-center gap-1.5">
+                    <a
+                      [routerLink]="['/employees', emp.username]"
+                      class="inline-flex min-h-[34px] items-center gap-1 rounded-[6px] border border-border bg-card px-2.5 text-xs font-medium text-foreground transition hover:bg-muted"
+                      [attr.aria-label]="'Lihat detail ' + emp.firstName + ' ' + emp.lastName"
+                    >
+                      <svg lucideEye [size]="14"></svg>
+                      <span>Detail</span>
+                    </a>
+                    <button
+                      type="button"
+                      class="inline-flex min-h-[34px] cursor-pointer items-center gap-1 rounded-[6px] border border-[#d98a1c] bg-[#fef6e6] px-2.5 text-xs font-semibold text-[#1b2430] transition hover:bg-[#fbe8c3]"
+                      [attr.aria-label]="'Edit ' + emp.firstName + ' ' + emp.lastName"
+                      (click)="onEditEmployee(emp)"
+                    >
+                      <svg lucidePencil [size]="14" class="text-[#b46c0a]"></svg>
+                      <span>Edit</span>
+                    </button>
+                    <button
+                      type="button"
+                      class="inline-flex min-h-[34px] cursor-pointer items-center gap-1 rounded-[6px] border border-[#c62f2f] bg-[#fdecec] px-2.5 text-xs font-semibold text-[#a32020] transition hover:bg-[#fad5d5]"
+                      [attr.aria-label]="'Delete ' + emp.firstName + ' ' + emp.lastName"
+                      (click)="onDummyDelete(emp)"
+                    >
+                      <svg lucideTrash2 [size]="14"></svg>
+                      <span>Delete</span>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Mobile Card List (< 768px) -->
+      <div class="divide-y divide-border md:hidden">
+        <div class="flex items-center justify-between gap-2 bg-muted px-4 py-2.5 text-xs">
+          <label for="mobile-sort" class="font-medium text-muted-foreground">Urutkan:</label>
+          <div class="flex items-center gap-1.5">
+            <div class="w-36">
+              <app-searchable-select
+                controlId="mobile-sort"
+                [options]="sortOptions"
+                [value]="store.listQuery().sortField"
+                [searchable]="false"
+                size="sm"
+                placeholder="Urutkan"
+                (valueChange)="onMobileSortSelect($event)"
+              />
+            </div>
+            <button
+              type="button"
+              class="inline-flex h-[34px] w-[34px] cursor-pointer items-center justify-center rounded-[6px] border border-input bg-card text-foreground"
+              [attr.aria-label]="
+                store.listQuery().sortDirection === 'asc'
+                  ? 'Urutan naik, klik untuk balik'
+                  : 'Urutan turun, klik untuk balik'
+              "
+              (click)="toggleSort(store.listQuery().sortField)"
+            >
+              @if (store.listQuery().sortDirection === 'asc') {
+                <svg lucideArrowUp [size]="15"></svg>
+              } @else {
+                <svg lucideArrowDown [size]="15"></svg>
+              }
+            </button>
+          </div>
+        </div>
+
+        @for (emp of store.pageResult().items; track emp.username) {
+          <article class="space-y-3 p-4">
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <a
+                  [routerLink]="['/employees', emp.username]"
+                  class="block truncate text-base font-semibold text-foreground hover:text-primary hover:underline"
+                >
+                  {{ emp.firstName }} {{ emp.lastName }}
+                </a>
+                <p class="truncate text-xs text-muted-foreground">
+                  &#64;{{ emp.username }} · {{ emp.email }}
+                </p>
+              </div>
+              <app-status-badge [status]="emp.status" />
+            </div>
+
+            <dl class="grid grid-cols-2 gap-2 rounded-[6px] bg-muted px-3 py-2 text-xs">
+              <div>
+                <dt class="text-muted-foreground">Group</dt>
+                <dd class="mt-0.5 font-medium text-foreground">{{ emp.group }}</dd>
+              </div>
+              <div class="text-right">
+                <dt class="text-muted-foreground">Basic Salary</dt>
+                <dd class="mt-0.5 font-semibold text-foreground tabular-nums">
+                  {{ formatSalary(emp.basicSalary) }}
+                </dd>
+              </div>
+            </dl>
+
+            <div class="grid grid-cols-3 gap-2">
+              <a
+                [routerLink]="['/employees', emp.username]"
+                class="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-[6px] border border-border bg-card px-2 text-xs font-medium text-foreground hover:bg-muted"
+              >
+                <svg lucideEye [size]="14"></svg>
+                <span>Detail</span>
+              </a>
+              <button
+                type="button"
+                class="inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-[6px] border border-[#d98a1c] bg-[#fef6e6] px-2 text-xs font-semibold text-[#1b2430] hover:bg-[#fbe8c3]"
+                (click)="onEditEmployee(emp)"
+              >
+                <svg lucidePencil [size]="14" class="text-[#b46c0a]"></svg>
+                <span>Edit</span>
+              </button>
+              <button
+                type="button"
+                class="inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-[6px] border border-[#c62f2f] bg-[#fdecec] px-2 text-xs font-semibold text-[#a32020] hover:bg-[#fad5d5]"
+                (click)="onDummyDelete(emp)"
+              >
+                <svg lucideTrash2 [size]="14"></svg>
+                <span>Delete</span>
+              </button>
+            </div>
+          </article>
+        }
+      </div>
+
+      <app-pagination
+        [currentPage]="store.pageResult().currentPage"
+        [totalPages]="store.pageResult().totalPages"
+        [totalItems]="store.pageResult().totalItems"
+        [startIndex]="store.pageResult().startIndex"
+        [endIndex]="store.pageResult().endIndex"
+        [pageSize]="store.listQuery().pageSize"
+        (pageChange)="onPageChange($event)"
+        (pageSizeChange)="onPageSizeChange($event)"
+      />
+    }
+  </section>
+</div>

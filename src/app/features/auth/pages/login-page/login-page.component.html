@@ -1,0 +1,111 @@
+<div class="flex min-h-screen flex-col items-center justify-center bg-background px-4 py-8">
+  <main class="w-full max-w-[420px]">
+    <div class="mb-6 flex flex-col items-center text-center">
+      <div
+        class="mb-3 flex h-12 w-12 items-center justify-center rounded-[10px] bg-primary text-primary-foreground shadow-sm"
+      >
+        <svg lucideBuilding2 [size]="24"></svg>
+      </div>
+      <h1 class="text-2xl font-semibold tracking-tight text-foreground">Employee Management</h1>
+      <p class="mt-1 text-sm text-muted-foreground">
+        Masuk ke panel backoffice untuk mengelola direktori karyawan.
+      </p>
+    </div>
+
+    <section
+      aria-label="Form login"
+      class="rounded-[10px] border border-border bg-card p-6 shadow-sm sm:p-7"
+    >
+      @if (authError()) {
+        <div
+          role="alert"
+          class="mb-5 flex items-start gap-2.5 rounded-[6px] border border-[#c62f2f] bg-[#fdecec] px-3.5 py-3 text-sm text-[#a32020]"
+        >
+          <svg lucideAlertCircle [size]="18" class="mt-0.5 shrink-0"></svg>
+          <span>{{ authError() }}</span>
+        </div>
+      }
+
+      <form [formGroup]="loginForm" (ngSubmit)="submitLogin()" novalidate class="space-y-4">
+        <div>
+          <label for="login-username" class="mb-1.5 block text-sm font-medium text-foreground">
+            Username <span class="text-destructive" aria-hidden="true">*</span>
+          </label>
+          <input
+            #usernameInput
+            id="login-username"
+            type="text"
+            formControlName="username"
+            autocomplete="username"
+            placeholder="Contoh: admin"
+            class="field-input"
+            [attr.aria-invalid]="hasError('username') ? 'true' : null"
+            [attr.aria-describedby]="hasError('username') ? 'login-username-error' : null"
+          />
+          @if (hasError('username')) {
+            <p id="login-username-error" class="mt-1 text-xs font-medium text-[#a32020]">
+              Username wajib diisi.
+            </p>
+          }
+        </div>
+
+        <div>
+          <label for="login-password" class="mb-1.5 block text-sm font-medium text-foreground">
+            Password <span class="text-destructive" aria-hidden="true">*</span>
+          </label>
+          <div class="relative">
+            <input
+              #passwordInput
+              id="login-password"
+              [type]="showPassword() ? 'text' : 'password'"
+              formControlName="password"
+              autocomplete="current-password"
+              placeholder="Masukkan password"
+              class="field-input pr-11"
+              [attr.aria-invalid]="hasError('password') ? 'true' : null"
+              [attr.aria-describedby]="hasError('password') ? 'login-password-error' : null"
+            />
+            <button
+              type="button"
+              class="absolute right-1.5 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-[6px] text-muted-foreground hover:bg-muted hover:text-foreground"
+              [attr.aria-label]="showPassword() ? 'Sembunyikan password' : 'Tampilkan password'"
+              (click)="showPassword.set(!showPassword())"
+            >
+              @if (showPassword()) {
+                <svg lucideEyeOff [size]="17"></svg>
+              } @else {
+                <svg lucideEye [size]="17"></svg>
+              }
+            </button>
+          </div>
+          @if (hasError('password')) {
+            <p id="login-password-error" class="mt-1 text-xs font-medium text-[#a32020]">
+              Password wajib diisi.
+            </p>
+          }
+        </div>
+
+        <button type="submit" class="btn-primary mt-2 w-full">
+          <svg lucideLogIn [size]="17"></svg>
+          <span>Login</span>
+        </button>
+      </form>
+
+      <div
+        class="mt-5 rounded-[6px] border border-border bg-muted px-3.5 py-3 text-xs text-muted-foreground"
+      >
+        <p class="font-semibold text-foreground">Kredensial Demo</p>
+        <p class="mt-1">
+          Username:
+          <code class="rounded bg-card px-1.5 py-0.5 font-mono text-foreground">{{
+            demoCredentials.username
+          }}</code>
+          · Password:
+          <code class="rounded bg-card px-1.5 py-0.5 font-mono text-foreground">{{
+            demoCredentials.password
+          }}</code>
+        </p>
+      </div>
+    </section>
+  </main>
+</div>
